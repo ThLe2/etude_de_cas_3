@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Étude de cas 3 — Épargne et livrets · TMK Performances</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --navy:#16243B; --bleu:#1F4E79; --bleu-clair:#2E75B6; --or:#B08D57;
+  --creme:#F5F2EB; --filet:#e3ddd0; --vert:#2F7A4F; --rouge:#B23B3B; --ambre:#B5852A;
+  --txt:#243040; --gris:#6b7280;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--creme);color:var(--txt);font-family:'Karla',system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px 60px}
+header.top{background:var(--navy);color:#fff;padding:26px 0 22px;border-bottom:4px solid var(--or)}
+header.top .wrap{padding-bottom:0}
+.tag{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:#c9d4e4}
+.tag span{color:var(--or)}
+h1{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:1.72rem;margin:.35em 0 .15em}
+.sub{color:#c9d4e4;font-size:.95rem;margin:0}
+
+#ecranIdentite{max-width:560px;margin:46px auto 0;background:#fff;border:1px solid var(--filet);border-radius:12px;padding:30px 32px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+#ecranIdentite h2{margin-top:0}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.82rem;font-weight:700;color:var(--navy);margin-bottom:4px}
+.field input{width:100%;padding:11px 13px;border:1px solid var(--filet);border-radius:7px;font-family:'Karla';font-size:1rem;background:#fdfcfa}
+.field input:focus{outline:none;border-color:var(--bleu-clair);box-shadow:0 0 0 3px rgba(46,117,182,.13)}
+
+.btn{background:var(--navy);color:#fff;border:none;border-radius:8px;padding:13px 26px;font-family:'Karla';font-weight:700;font-size:.98rem;cursor:pointer;transition:.15s}
+.btn:hover:not(:disabled){background:var(--bleu)}
+.btn:disabled{background:#c8c3b8;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--filet);font-size:.9rem;padding:11px 20px}
+.btn.ghost:hover{background:#f3efe6}
+
+.bandeau{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--filet);border-radius:0 0 9px 9px;border-top:none;padding:11px 16px;font-size:.88rem;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.bandeau .who{font-weight:700;color:var(--navy)}
+.prog{flex:1;min-width:160px;height:8px;background:#eceadf;border-radius:20px;overflow:hidden;margin:0 6px}
+.prog i{display:block;height:100%;width:0;background:var(--or);transition:width .25s}
+.compte{font-weight:700;color:var(--navy);white-space:nowrap}
+.consigne{background:#fff;border-left:5px solid var(--or);border-radius:0 8px 8px 0;padding:16px 20px;margin:18px 0 8px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.consigne b{color:var(--navy)}
+
+.theme{background:#fff;border:1px solid var(--filet);border-radius:10px;padding:22px 24px;margin:22px 0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+h2{font-family:'Fraunces',Georgia,serif;font-size:1.2rem;color:var(--navy);margin:0 0 3px}
+.h2num{display:inline-block;background:var(--navy);color:#fff;font-family:'Karla';font-size:.78rem;font-weight:700;border-radius:20px;padding:2px 11px;margin-right:9px;vertical-align:2px}
+.lead{color:var(--gris);font-size:.9rem;margin:2px 0 14px}
+.appel{border-left:5px solid var(--bleu-clair);background:#f4f8fc;border-radius:0 8px 8px 0;padding:14px 18px;margin:6px 0 16px}
+.appel .qui{font-size:.83rem;color:var(--gris);margin:0 0 8px}
+.appel p{margin:0 0 7px;font-size:1rem}
+.appel p:last-child{margin-bottom:0}
+table.fiche{width:100%;border-collapse:collapse;margin:6px 0 4px;font-size:.92rem}
+table.fiche th{background:var(--navy);color:#fff;text-align:left;padding:9px 12px;font-weight:500;font-size:.85rem}
+table.fiche td{padding:9px 12px;border-bottom:1px solid var(--filet);vertical-align:top}
+table.fiche tr:nth-child(even) td{background:#faf8f3}
+table.fiche td.k{font-weight:700;color:var(--navy);width:36%}
+.q{border-top:1px solid var(--filet);padding:16px 0 6px}
+.q:first-of-type{border-top:none}
+.ask{margin:0 0 8px;font-size:.98rem;font-weight:500}
+.num{display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;background:#eef1f6;color:var(--navy);border-radius:50%;font-size:.79rem;font-weight:700;margin-right:8px}
+textarea{width:100%;border:1px solid var(--filet);border-radius:8px;padding:11px 13px;font-family:'Karla';font-size:.96rem;line-height:1.6;background:#fdfcfa;color:var(--txt);resize:vertical}
+textarea:focus{outline:none;border-color:var(--bleu-clair);box-shadow:0 0 0 3px rgba(46,117,182,.13)}
+textarea:disabled{background:#f6f4ef;color:var(--gris)}
+.finbar{text-align:center;margin:26px 0 0}
+.finbar .hint{font-size:.86rem;color:var(--gris);margin-top:10px}
+#resultat{display:none}
+.pdfnote{background:#f2f8f4;border-left:5px solid var(--vert);border-radius:0 8px 8px 0;padding:13px 17px;margin-top:6px;font-size:.9rem}
+.attente{background:#fff;border-left:5px solid var(--ambre);border-radius:0 8px 8px 0;padding:13px 17px;margin-top:14px;font-size:.9rem}
+footer{text-align:center;color:var(--gris);font-size:.8rem;margin-top:34px;padding-top:16px;border-top:1px solid var(--filet)}
+.nosel{-webkit-user-select:none;-moz-user-select:none;user-select:none}
+.att{border-left:4px solid var(--bleu-clair);padding-left:16px;margin:0 0 20px}
+.att h3{font-family:'Fraunces',serif;font-size:1rem;color:var(--navy);margin:0 0 6px}
+.rep{background:#faf8f3;border:1px solid var(--filet);border-radius:7px;padding:10px 13px;margin:6px 0 12px;white-space:pre-wrap;font-size:.93rem}
+.rep.vide{color:var(--gris);font-style:italic;white-space:normal}
+.rep-lab{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--gris);margin-bottom:4px}
+ul{margin:8px 0 0;padding-left:22px}li{margin-bottom:6px}
+label.chk{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;cursor:pointer;font-size:.94rem}
+label.chk input{margin-top:4px;accent-color:var(--navy);width:16px;height:16px;flex:none}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="tag">TMK Performances · Epargne et livrets <span>/</span> Étude de cas 3</div>
+  <h1>« Je veux récupérer 5 000 euros sur mon PEL »</h1>
+  <p class="sub">Niveau 3 — une demande à refuser sans dire non, à un client pressé · réception d'appels · 20 minutes</p>
+</div></header>
+
+<div class="wrap">
+
+  <div id="ecranIdentite">
+    <h2>Avant de commencer</h2>
+    <p class="lead">Renseignez votre nom et votre prénom : ils figureront sur le relevé de réponses généré à la fin,
+      que vous transmettrez à votre formateur.</p>
+    <div class="field"><label for="nom">Nom</label><input id="nom" type="text" autocomplete="off" placeholder="Votre nom"></div>
+    <div class="field"><label for="prenom">Prénom</label><input id="prenom" type="text" autocomplete="off" placeholder="Votre prénom"></div>
+    <button class="btn" id="btnStart" disabled>Commencer l'étude de cas</button>
+  </div>
+
+  <div id="ecranCas" style="display:none">
+    <div class="bandeau">
+      <div><span class="who" id="whoTxt"></span></div>
+      <div class="prog"><i id="progBar"></i></div>
+      <div class="compte" id="compteTxt">0 / 7 rédigées</div>
+    </div>
+
+    <div class="consigne">
+      <b>Vous travaillez seul, et il n'y a pas de correction ici.</b> Le corrigé vous sera diffusé après l'évaluation
+      finale : c'est volontaire, cette étude de cas est un entraînement avant l'évaluation. Répondez aux
+      7 questions, puis validez pour générer votre relevé de réponses.
+      <b>Aucun plafond, taux ni condition de ressources ne figure dans l'énoncé</b> : ils sont dans vos fiches mémo,
+      c'est là qu'il faut aller les chercher.
+    </div>
+
+    <div class="theme">
+      <h2><span class="h2num">La situation</span>« Je veux récupérer 5 000 euros sur mon PEL »</h2>
+      <p class="lead nosel">Ce qui se joue : Traiter une demande qui coûterait cher au client, sans information complète et sous pression de temps.</p>
+      <div class="appel nosel">
+        <p class="qui">Michèle Cordier, 58 ans, cliente de longue date — ton agacé dès le décroché</p>
+        <p>« Bonjour, je vous appelle parce que j'ai besoin de 5 000 euros sur mon PEL, j'ai une toiture à refaire et l'artisan attend l'acompte.</p>
+        <p>Et de toute façon j'ai reçu un courrier de votre part qui dit que mon plan va se terminer, alors autant que je récupère l'argent maintenant.</p>
+        <p>Vous pouvez faire le virement aujourd'hui ? »</p>
+      </div>
+      <table class="fiche nosel">
+        <thead><tr><th>Élément du dossier</th><th>Ce que vous lisez</th></tr></thead>
+        <tbody>
+        <tr><td class="k">PEL</td><td>ouvert — la date d'ouverture n'apparaît pas dans votre outil. Solde de l'ordre de 21 000 €</td></tr>
+        <tr><td class="k">CEL</td><td>ouvert il y a longtemps — solde 1 800 €, aucun mouvement depuis neuf ans</td></tr>
+        <tr><td class="k">LDDS</td><td>8 400 €</td></tr>
+        <tr><td class="k">Livret A</td><td>3 000 €</td></tr>
+        <tr><td class="k">Compte courant</td><td>1 200 €</td></tr>
+        <tr><td class="k">Devis toiture</td><td>14 000 € au total, acompte demandé 5 000 €</td></tr>
+        <tr><td class="k">Courrier</td><td>un courrier lui a bien été adressé — son contenu n'est pas visible dans votre outil</td></tr>
+        <tr><td class="k">Crédits en cours</td><td>aucun</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="theme">
+      <h2><span class="h2num">Ce qu'on vous demande</span>7 questions</h2>
+
+      <div class="q">
+        <p class="ask nosel"><span class="num">1</span>Quelle est la première question que vous posez, avant toute autre chose ? Expliquez en une phrase pourquoi elle commande tout le reste.</p>
+        <textarea id="q0" rows="3" placeholder="Votre réponse…"></textarea>
+      </div>
+      <div class="q">
+        <p class="ask nosel"><span class="num">2</span>Que provoquerait exactement le virement qu'elle vous demande ? Soyez précis sur la conséquence et sur ce qu'elle perdrait.</p>
+        <textarea id="q1" rows="4" placeholder="Votre réponse…"></textarea>
+      </div>
+      <div class="q">
+        <p class="ask nosel"><span class="num">3</span>Une autre solution est disponible immédiatement dans son dossier. Laquelle, et pourquoi est-elle préférable ?</p>
+        <textarea id="q2" rows="3" placeholder="Votre réponse…"></textarea>
+      </div>
+      <div class="q">
+        <p class="ask nosel"><span class="num">4</span>Le courrier qu'elle a reçu : de quoi s'agit-il probablement, et que faites-vous pendant l'appel ?</p>
+        <textarea id="q3" rows="4" placeholder="Votre réponse…"></textarea>
+      </div>
+      <div class="q">
+        <p class="ask nosel"><span class="num">5</span>Le CEL dormant depuis neuf ans : qu'en faites-vous dans cet entretien ?</p>
+        <textarea id="q4" rows="3" placeholder="Votre réponse…"></textarea>
+      </div>
+      <div class="q">
+        <p class="ask nosel"><span class="num">6</span>Le devis est de 14 000 €, l'acompte de 5 000 €. Quelle question posez-vous ensuite ?</p>
+        <textarea id="q5" rows="3" placeholder="Votre réponse…"></textarea>
+      </div>
+      <div class="q">
+        <p class="ask nosel"><span class="num">7</span>Rédigez votre réponse. Elle est pressée et agacée : n'ouvrez pas par « non ».</p>
+        <textarea id="q6" rows="7" placeholder="Votre réponse…"></textarea>
+      </div>
+    </div>
+
+    <div class="finbar" id="finbar">
+      <button class="btn" id="btnValider" disabled>Valider et générer mon relevé</button>
+      <div class="hint" id="hintTxt">Répondez aux 7 questions pour pouvoir valider.</div>
+    </div>
+
+    <div class="theme" id="resultat">
+      <h2>Vos réponses sont enregistrées</h2>
+      <div class="pdfnote" id="pdfNote"></div>
+      <div class="attente">
+        <b>Et maintenant ?</b> Passez à l'étape suivante du parcours. Le corrigé de cette étude de cas
+        vous sera ouvert après l'évaluation finale, et il vous réaffichera vos propres réponses en regard
+        de ce qui était attendu.
+      </div>
+      <div style="margin-top:18px"><button class="btn ghost" id="btnRejouer">↻ Reprendre mes réponses en entraînement</button></div>
+    </div>
+  </div>
+
+  <footer>TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A</footer>
+</div>
+
+<script>
+
+/* ===== BLOCAGE DU COPIER-COLLER ===== */
+["copy","cut","paste","contextmenu","dragstart"].forEach(function(ev){
+  document.addEventListener(ev, function(e){ e.preventDefault(); return false; });
+});
+document.addEventListener("keydown", function(e){
+  var k = (e.key||"").toLowerCase();
+  if((e.ctrlKey||e.metaKey) && ["c","x","v","u","s","p","a"].indexOf(k) > -1){ e.preventDefault(); return false; }
+});
+
+var CAS = 3;
+var CLE = "tmk_epargne_cas" + CAS;
+var LIB = ["Quelle est la première question que vous posez, avant toute autre chose ? Expliquez en une phrase pourquoi elle commande tout le reste.","Que provoquerait exactement le virement qu'elle vous demande ? Soyez précis sur la conséquence et sur ce qu'elle perdrait.","Une autre solution est disponible immédiatement dans son dossier. Laquelle, et pourquoi est-elle préférable ?","Le courrier qu'elle a reçu : de quoi s'agit-il probablement, et que faites-vous pendant l'appel ?","Le CEL dormant depuis neuf ans : qu'en faites-vous dans cet entretien ?","Le devis est de 14 000 €, l'acompte de 5 000 €. Quelle question posez-vous ensuite ?","Rédigez votre réponse. Elle est pressée et agacée : n'ouvrez pas par « non »."];
+var TITRE = "« Je veux récupérer 5 000 euros sur mon PEL »";
+var N = LIB.length;
+
+var etat = { nom:"", prenom:"", dateStr:"", valide:false, pdfFait:false };
+var zones = [];
+
+/* ===== IDENTITÉ ===== */
+var nomEl=document.getElementById("nom"), prenomEl=document.getElementById("prenom"), btnStart=document.getElementById("btnStart");
+function checkId(){ btnStart.disabled = !(nomEl.value.trim() && prenomEl.value.trim()); }
+nomEl.addEventListener("input", checkId); prenomEl.addEventListener("input", checkId);
+btnStart.addEventListener("click", function(){
+  etat.nom = nomEl.value.trim().toUpperCase();
+  etat.prenom = prenomEl.value.trim();
+  var d = new Date();
+  etat.dateStr = d.toLocaleDateString("fr-FR") + " à " + d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  document.getElementById("whoTxt").textContent = etat.prenom + " " + etat.nom;
+  document.getElementById("ecranIdentite").style.display = "none";
+  document.getElementById("ecranCas").style.display = "block";
+  demarrer();
+  window.scrollTo(0,0);
+});
+
+/* ===== SAISIE ===== */
+function lire(){ try{ return JSON.parse(localStorage.getItem(CLE)||"{}"); }catch(e){ return {}; } }
+function ecrire(){
+  var o = { nom:etat.nom, prenom:etat.prenom, date:etat.dateStr, reponses:zones.map(function(z){return z.value;}) };
+  try{ localStorage.setItem(CLE, JSON.stringify(o)); }catch(e){}
+}
+function maj(){
+  var n = zones.filter(function(z){ return z.value.trim().length > 0; }).length;
+  document.getElementById("compteTxt").textContent = n + " / " + N + " rédigées";
+  document.getElementById("progBar").style.width = (n/N*100) + "%";
+  var complet = (n === N);
+  document.getElementById("btnValider").disabled = !complet;
+  document.getElementById("hintTxt").textContent = complet
+    ? "Relisez-vous : après validation, vos réponses seront figées."
+    : "Répondez aux " + N + " questions pour pouvoir valider (" + (N-n) + " restante" + ((N-n)>1?"s":"") + ").";
+}
+function demarrer(){
+  var i, t=null, d=lire();
+  for(i=0;i<N;i++){ zones.push(document.getElementById("q"+i)); }
+  if(d.reponses){ for(i=0;i<N;i++){ if(d.reponses[i]){ zones[i].value = d.reponses[i]; } } }
+  zones.forEach(function(z){
+    z.addEventListener("input", function(){
+      if(etat.valide) return;
+      clearTimeout(t); t = setTimeout(ecrire, 500);
+      maj();
+    });
+  });
+  maj();
+}
+
+/* ===== VALIDATION ===== */
+document.getElementById("btnValider").addEventListener("click", function(){
+  if(etat.valide) return;
+  etat.valide = true;
+  ecrire();
+  zones.forEach(function(z){ z.disabled = true; });
+  document.getElementById("finbar").style.display = "none";
+  if(!etat.pdfFait){
+    try{
+      genererPDF();
+      etat.pdfFait = true;
+      document.getElementById("pdfNote").innerHTML =
+        "<b>📄 Relevé de réponses téléchargé.</b> Il reprend votre nom, la date et l'intégralité de ce que vous avez écrit. "+
+        "Transmettez-le à votre formateur. Vous pouvez reprendre vos réponses pour vous entraîner : aucun nouveau relevé ne sera produit.";
+    }catch(err){
+      document.getElementById("pdfNote").innerHTML =
+        "<b>⚠️ Le relevé n'a pas pu être généré</b> (bibliothèque PDF indisponible). Signalez-le à votre formateur : vos réponses restent affichées ci-dessus.";
+    }
+  } else {
+    document.getElementById("pdfNote").innerHTML =
+      "<b>Mode entraînement.</b> Le relevé a déjà été généré lors de votre première validation : aucun nouveau document n'est produit.";
+  }
+  var r = document.getElementById("resultat");
+  r.style.display = "block";
+  if(r.scrollIntoView){ r.scrollIntoView({behavior:"smooth"}); }
+});
+
+document.getElementById("btnRejouer").addEventListener("click", function(){
+  etat.valide = false;
+  zones.forEach(function(z){ z.disabled = false; });
+  document.getElementById("resultat").style.display = "none";
+  document.getElementById("finbar").style.display = "block";
+  maj();
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+/* ===== PDF ===== */
+function sansAccent(s){
+  return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[«»]/g,'"').replace(/[’‘]/g,"'").replace(/[—–]/g,"-").replace(/€/g,"EUR");
+}
+function genererPDF(){
+  var ctor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : null;
+  if(!ctor) throw new Error("jsPDF absent");
+  var doc = new ctor({unit:"mm", format:"a4"});
+  var W = 210, M = 16, y = 0;
+
+  doc.setFillColor(22,36,59); doc.rect(0,0,W,30,"F");
+  doc.setFillColor(176,141,87); doc.rect(0,30,W,1.6,"F");
+  doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(8);
+  doc.text("TMK PERFORMANCES - EPARGNE ET LIVRETS", M, 12);
+  doc.setFontSize(15);
+  doc.text("Releve de reponses - Etude de cas " + CAS, M, 22);
+  y = 44;
+
+  doc.setTextColor(36,48,64); doc.setFont("helvetica","normal"); doc.setFontSize(10);
+  doc.text("Stagiaire : " + sansAccent(etat.prenom + " " + etat.nom), M, y); y += 6;
+  doc.text("Date : " + sansAccent(etat.dateStr), M, y); y += 6;
+  var t = doc.splitTextToSize("Etude de cas " + CAS + " : " + sansAccent(TITRE), W-2*M);
+  doc.text(t, M, y); y += t.length*5 + 6;
+
+  doc.setFillColor(245,242,235); doc.rect(M, y-5, W-2*M, 13, "F");
+  doc.setFont("helvetica","bold"); doc.setFontSize(9.5);
+  doc.text("Travail d'entrainement - non note. Corrige diffuse apres l'evaluation finale.", M+4, y+3);
+  y += 17;
+
+  doc.setFontSize(9);
+  for(var i=0;i<N;i++){
+    if(y > 250){ doc.addPage(); y = 22; }
+    doc.setFont("helvetica","bold"); doc.setTextColor(31,78,121);
+    var l1 = doc.splitTextToSize((i+1) + ". " + sansAccent(LIB[i]), W-2*M-2);
+    doc.text(l1, M, y); y += l1.length*4.4 + 1.5;
+    doc.setFont("helvetica","normal"); doc.setTextColor(36,48,64);
+    var rep = zones[i].value.trim() || "(sans reponse)";
+    var l2 = doc.splitTextToSize(sansAccent(rep), W-2*M-4);
+    for(var j=0;j<l2.length;j++){
+      if(y > 272){ doc.addPage(); y = 22; }
+      doc.text(l2[j], M+3, y); y += 4.4;
+    }
+    y += 5;
+  }
+
+  var np = doc.internal.getNumberOfPages();
+  for(var p=1;p<=np;p++){
+    doc.setPage(p);
+    doc.setFontSize(7.5); doc.setTextColor(107,114,128);
+    doc.text("TMK Performances - N Siret : 49841924100027 - Code NAF : 8559A", W/2, 287, {align:"center"});
+    doc.text(p + " / " + np, W-M, 287, {align:"right"});
+  }
+  var dd = new Date();
+  var stamp = dd.getFullYear() + "-" + String(dd.getMonth()+1).padStart(2,"0") + "-" + String(dd.getDate()).padStart(2,"0");
+  doc.save("Etude_de_cas_" + CAS + "_" + etat.nom.replace(/[^A-Za-z0-9]/g,"") + "_" + etat.prenom.replace(/[^A-Za-z0-9]/g,"") + "_" + stamp + ".pdf");
+}
+</script>
+</body>
+</html>
